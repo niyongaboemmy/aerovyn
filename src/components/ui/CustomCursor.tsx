@@ -73,7 +73,8 @@ export function CustomCursor() {
       {/* Dot — instant position */}
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 z-[9999] pointer-events-none opacity-0"
+        id="site-cursor-dot"
+        className="fixed top-0 left-0 z-[100000] pointer-events-none opacity-0"
         style={{
           width: 8,
           height: 8,
@@ -86,7 +87,8 @@ export function CustomCursor() {
       {/* Follower — lagged position */}
       <div
         ref={followerRef}
-        className="fixed top-0 left-0 z-[9999] pointer-events-none opacity-0"
+        id="site-cursor-follower"
+        className="fixed top-0 left-0 z-[100000] pointer-events-none opacity-0"
         style={{
           width: 36,
           height: 36,

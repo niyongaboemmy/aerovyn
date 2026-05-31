@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Globe, Rss, Video } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -56,12 +57,8 @@ export function Navbar() {
       >
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-0 py-4">
           {/* Logo */}
-          <Link
-            href="/"
-            className="font-display text-xl font-bold tracking-widest text-white"
-            style={{ fontFamily: "var(--font-orbitron)" }}
-          >
-            <span className="text-[#00F5C4]">AERO</span>VYN
+          <Link href="/" aria-label="AEROVYN home">
+            <Logo size={32} />
           </Link>
 
           {/* Desktop nav links */}
@@ -99,31 +96,31 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile hamburger — 44px touch target */}
+          {/* Mobile hamburger — 44px touch target, always shows Menu icon */}
           <button
             className="flex h-11 w-11 items-center justify-center rounded-md text-[#C4CDD8] transition-colors hover:text-white md:hidden"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
             aria-expanded={menuOpen}
           >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            <Menu size={22} />
           </button>
         </nav>
       </header>
 
-      {/* ── Mobile full-screen overlay ─────────────────────────────────────── */}
+      {/* ── Mobile full-screen overlay — z-50 so it fully covers the header ── */}
       <div
-        className={`fixed inset-0 z-40 flex flex-col grid-bg md:hidden ${
+        className={`fixed inset-0 z-50 flex flex-col grid-bg md:hidden ${
           menuOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
         }`}
         style={{
           background: "rgba(10, 11, 13, 0.97)",
-          transition: "opacity 0.35s ease",
+          transition: "opacity 0.3s ease",
         }}
       >
-        {/* Top accent gradient line */}
+        {/* Top accent line */}
         <div
           className="absolute left-0 right-0 top-0 h-[2px]"
           style={{
@@ -132,96 +129,93 @@ export function Navbar() {
           }}
         />
 
-        {/* Scrollable nav content — leaves room for bottom nav bar (64px) */}
-        <div className="flex flex-1 flex-col justify-center overflow-y-auto px-8 pb-20 pt-24">
-          <ul className="flex flex-col gap-6">
+        {/* Overlay header row — logo left, close button right */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.05]">
+          <Link href="/" onClick={() => setMenuOpen(false)} aria-label="AEROVYN home">
+            <Logo size={28} />
+          </Link>
+          <button
+            className="flex h-11 w-11 items-center justify-center rounded-md text-[#C4CDD8] transition-colors hover:text-white"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        {/* Scrollable nav content — min-h-0 lets flex-1 shrink so overflow-y-auto works */}
+        <div className="flex flex-1 min-h-0 flex-col overflow-y-auto px-6 pt-6 pb-24">
+          <ul className="flex flex-col">
             {navLinks.map((link, i) => (
               <li
                 key={link.href}
                 className="transition-all duration-300"
                 style={{
-                  transform: menuOpen ? "translateX(0)" : "translateX(40px)",
-                  transitionDelay: menuOpen ? `${i * 55}ms` : "0ms",
+                  transform: menuOpen ? "translateX(0)" : "translateX(32px)",
+                  transitionDelay: menuOpen ? `${i * 50}ms` : "0ms",
                   opacity: menuOpen ? 1 : 0,
                 }}
               >
                 <Link
                   href={link.href}
-                  className={`group flex items-center gap-3 font-display text-3xl font-bold tracking-wider transition-colors ${
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-xl font-bold tracking-wider transition-colors ${
                     pathname === link.href
                       ? "text-[#00F5C4]"
-                      : "text-white hover:text-[#00F5C4]"
+                      : "text-white/90 hover:text-[#00F5C4]"
                   }`}
                   style={{ fontFamily: "var(--font-orbitron)" }}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {/* Active dot */}
+                  {/* Active indicator */}
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-300"
                     style={{
-                      background:
-                        pathname === link.href ? "#00F5C4" : "transparent",
-                      boxShadow:
-                        pathname === link.href
-                          ? "0 0 8px rgba(0,245,196,0.8)"
-                          : "none",
-                      border:
-                        pathname === link.href
-                          ? "none"
-                          : "1px solid rgba(255,255,255,0.2)",
+                      background: pathname === link.href ? "#00F5C4" : "transparent",
+                      boxShadow: pathname === link.href ? "0 0 8px rgba(0,245,196,0.8)" : "none",
+                      border: pathname === link.href ? "none" : "1px solid rgba(255,255,255,0.18)",
                     }}
                   />
                   {link.label}
                 </Link>
               </li>
             ))}
-
-            {/* Simulator CTA */}
-            <li
-              className="mt-4 transition-all duration-300"
-              style={{
-                transform: menuOpen ? "translateX(0)" : "translateX(40px)",
-                transitionDelay: menuOpen ? `${navLinks.length * 55}ms` : "0ms",
-                opacity: menuOpen ? 1 : 0,
-              }}
-            >
-              <Link
-                href="/simulator"
-                className="inline-flex items-center gap-2 rounded-md border border-[rgba(0,245,196,0.22)] px-6 py-3 text-xs font-semibold text-[#00F5C4] transition-all duration-300 hover:bg-[rgba(0,245,196,0.06)]"
-                style={{ fontFamily: "var(--font-orbitron)", letterSpacing: "0.1em" }}
-                onClick={() => setMenuOpen(false)}
-              >
-                ◈ FLIGHT SIMULATOR
-              </Link>
-            </li>
-
-            {/* Contact CTA */}
-            <li
-              className="mt-2 transition-all duration-300"
-              style={{
-                transform: menuOpen ? "translateX(0)" : "translateX(40px)",
-                transitionDelay: menuOpen ? `${(navLinks.length + 1) * 55}ms` : "0ms",
-                opacity: menuOpen ? 1 : 0,
-              }}
-            >
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-md border border-[rgba(0,245,196,0.5)] px-6 py-3 text-sm font-medium text-[#00F5C4] transition-all duration-300 hover:bg-[rgba(0,245,196,0.08)]"
-                onClick={() => setMenuOpen(false)}
-              >
-                Start a Project →
-              </Link>
-            </li>
           </ul>
+
+          {/* Divider */}
+          <div className="my-4 h-px bg-white/[0.06]" />
+
+          {/* CTAs */}
+          <div
+            className="flex flex-col gap-2.5 transition-all duration-300"
+            style={{
+              transform: menuOpen ? "translateX(0)" : "translateX(32px)",
+              transitionDelay: menuOpen ? `${navLinks.length * 50}ms` : "0ms",
+              opacity: menuOpen ? 1 : 0,
+            }}
+          >
+            <Link
+              href="/simulator"
+              className="flex items-center justify-center gap-2 rounded-md border border-[rgba(0,245,196,0.22)] px-5 py-3 text-xs font-semibold text-[#00F5C4] transition-all hover:bg-[rgba(0,245,196,0.06)]"
+              style={{ fontFamily: "var(--font-orbitron)", letterSpacing: "0.1em" }}
+              onClick={() => setMenuOpen(false)}
+            >
+              ◈ FLIGHT SIMULATOR
+            </Link>
+            <Link
+              href="/contact"
+              className="flex items-center justify-center gap-2 rounded-md border border-[rgba(0,245,196,0.5)] px-5 py-3 text-sm font-medium text-[#00F5C4] transition-all hover:bg-[rgba(0,245,196,0.08)]"
+              onClick={() => setMenuOpen(false)}
+            >
+              Start a Project →
+            </Link>
+          </div>
 
           {/* Social links */}
           <div
-            className="mt-10 flex items-center gap-4 transition-all duration-300"
+            className="mt-5 flex items-center gap-4 transition-all duration-300"
             style={{
-              transform: menuOpen ? "translateX(0)" : "translateX(40px)",
-              transitionDelay: menuOpen
-                ? `${(navLinks.length + 2) * 55}ms`
-                : "0ms",
+              transform: menuOpen ? "translateX(0)" : "translateX(32px)",
+              transitionDelay: menuOpen ? `${(navLinks.length + 1) * 50}ms` : "0ms",
               opacity: menuOpen ? 1 : 0,
             }}
           >
@@ -231,14 +225,14 @@ export function Navbar() {
             >
               Follow
             </span>
-            <div className="h-px flex-1 bg-[rgba(255,255,255,0.06)]" />
-            <div className="flex gap-3">
+            <div className="h-px flex-1 bg-white/[0.06]" />
+            <div className="flex gap-2">
               {socialLinks.map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-md border border-[rgba(255,255,255,0.08)] text-[#6B7A8D] transition-colors hover:border-[rgba(0,245,196,0.3)] hover:text-[#00F5C4]"
+                  className="flex h-9 w-9 items-center justify-center rounded-md border border-white/[0.08] text-[#6B7A8D] transition-colors hover:border-[rgba(0,245,196,0.3)] hover:text-[#00F5C4]"
                 >
                   <Icon size={16} />
                 </a>

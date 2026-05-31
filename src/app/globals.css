@@ -426,3 +426,9 @@ a, button, [role="button"] {
 }
 .animate-marquee-left  { animation: marquee-left  36s linear infinite; }
 .animate-marquee-right { animation: marquee-right 40s linear infinite; }
+
+/* ─── Simulator: hide custom cursor during active flight (game has its own crosshair) ── */
+body.sim-flying #site-cursor-dot,
+body.sim-flying #site-cursor-follower {
+  display: none !important;
+}

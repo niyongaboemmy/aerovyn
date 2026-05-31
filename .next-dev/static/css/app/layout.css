@@ -790,8 +790,8 @@ video {
 .z-50 {
   z-index: 50;
 }
-.z-\[9999\] {
-  z-index: 9999;
+.z-\[100000\] {
+  z-index: 100000;
 }
 .mx-1 {
   margin-left: 0.25rem;
@@ -808,6 +808,14 @@ video {
 .my-1 {
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
+}
+.my-6 {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.my-4 {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 .mb-0\.5 {
   margin-bottom: 0.125rem;
@@ -1034,6 +1042,9 @@ video {
 .min-h-screen {
   min-height: 100vh;
 }
+.min-h-0 {
+  min-height: 0px;
+}
 .w-1 {
   width: 0.25rem;
 }
@@ -1150,6 +1161,9 @@ video {
 }
 .shrink-0 {
   flex-shrink: 0;
+}
+.shrink {
+  flex-shrink: 1;
 }
 .flex-grow {
   flex-grow: 1;
@@ -1480,6 +1494,12 @@ video {
 .border-white\/5 {
   border-color: rgb(255 255 255 / 0.05);
 }
+.border-white\/\[0\.05\] {
+  border-color: rgb(255 255 255 / 0.05);
+}
+.border-white\/\[0\.08\] {
+  border-color: rgb(255 255 255 / 0.08);
+}
 .bg-\[\#00F5C4\] {
   --tw-bg-opacity: 1;
   background-color: rgb(0 245 196 / var(--tw-bg-opacity, 1));
@@ -1509,6 +1529,9 @@ video {
 }
 .bg-white\/25 {
   background-color: rgb(255 255 255 / 0.25);
+}
+.bg-white\/\[0\.06\] {
+  background-color: rgb(255 255 255 / 0.06);
 }
 .object-contain {
   -o-object-fit: contain;
@@ -1710,6 +1733,9 @@ video {
 }
 .pt-\[50vh\] {
   padding-top: 50vh;
+}
+.pt-6 {
+  padding-top: 1.5rem;
 }
 .text-left {
   text-align: left;
@@ -1927,6 +1953,9 @@ video {
 }
 .text-white\/80 {
   color: rgb(255 255 255 / 0.8);
+}
+.text-white\/90 {
+  color: rgb(255 255 255 / 0.9);
 }
 .placeholder-\[\#3D4A58\]::-moz-placeholder {
   --tw-placeholder-opacity: 1;
@@ -2519,6 +2548,12 @@ a, button, [role="button"] {
 }
 .animate-marquee-left  { animation: marquee-left  36s linear infinite; }
 .animate-marquee-right { animation: marquee-right 40s linear infinite; }
+
+/* ─── Simulator: hide custom cursor during active flight (game has its own crosshair) ── */
+body.sim-flying #site-cursor-dot,
+body.sim-flying #site-cursor-follower {
+  display: none !important;
+}
 .hover\:-translate-y-1:hover {
   --tw-translate-y: -0.25rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));

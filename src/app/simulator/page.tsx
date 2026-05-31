@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type GameState = 'menu' | 'briefing' | 'booting' | 'flying' | 'gameover' | 'complete'
@@ -1089,6 +1090,16 @@ export default function SimulatorPage() {
   // Body overflow lock
   useEffect(()=>{ document.body.style.overflow='hidden'; return()=>{ document.body.style.overflow='' } }, [])
 
+  // Hide custom site cursor only during active flight (game uses its own crosshair)
+  useEffect(()=>{
+    if(gameState==='flying') {
+      document.body.classList.add('sim-flying')
+    } else {
+      document.body.classList.remove('sim-flying')
+    }
+    return ()=>{ document.body.classList.remove('sim-flying') }
+  }, [gameState])
+
   // Derived
   const timeLeft    = Math.max(0, mission.timeLimit-elapsed)
   const batteryBars = Math.round(battery/20)
@@ -1098,20 +1109,34 @@ export default function SimulatorPage() {
   // ── MENU ─────────────────────────────────────────────────────────────────────
   if(gameState==='menu') return (
     <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #000205 0%, #000c18 50%, #000510 100%)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', overflow:'hidden', zIndex:9999 }}>
+      {/* Background grid */}
       <div style={{ position:'absolute', inset:0, backgroundImage:`linear-gradient(rgba(0,245,196,0.03) 1px, transparent 1px),linear-gradient(90deg, rgba(0,245,196,0.03) 1px, transparent 1px)`, backgroundSize:'60px 60px' }}/>
-      <div style={{ position:'absolute', top:'28%', left:'50%', transform:'translate(-50%,-50%)', width:700, height:450, borderRadius:'50%', background:'radial-gradient(ellipse, rgba(0,245,196,0.04) 0%, transparent 70%)', pointerEvents:'none' }}/>
+      <div style={{ position:'absolute', top:'28%', left:'50%', transform:'translate(-50%,-50%)', width:'min(700px,90vw)', height:450, borderRadius:'50%', background:'radial-gradient(ellipse, rgba(0,245,196,0.04) 0%, transparent 70%)', pointerEvents:'none' }}/>
       {Array.from({length:28},(_,i)=><div key={i} style={{ position:'absolute', width:i%5===0?2:1, height:i%5===0?2:1, borderRadius:'50%', background:i%7===0?'#00F5C4':'#fff', top:`${(i*19+5)%90}%`, left:`${(i*23+8)%95}%`, opacity:0.06+(i%4)*0.04 }}/>)}
-      <div style={{ textAlign:'center', marginBottom:44, position:'relative', zIndex:1 }}>
-        <div style={{ ...orb, fontSize:10, color:'rgba(0,245,196,0.45)', letterSpacing:'0.5em', marginBottom:14 }}>AEROVYN SYSTEMS</div>
-        <h1 style={{ ...orb, fontSize:54, fontWeight:900, color:'#fff', letterSpacing:'0.08em', lineHeight:1.05, margin:0 }}>
+
+      {/* ← Back to site */}
+      <Link href="/" style={{ position:'absolute', top:20, left:20, display:'flex', alignItems:'center', gap:8, ...orb, fontSize:9, color:'rgba(0,245,196,0.5)', letterSpacing:'0.18em', textDecoration:'none', padding:'8px 14px', border:'1px solid rgba(0,245,196,0.15)', borderRadius:4, background:'rgba(0,0,0,0.4)', transition:'all 0.2s ease', zIndex:10 }}
+        onMouseEnter={e=>{ const el=e.currentTarget as HTMLElement; el.style.color='#00F5C4'; el.style.borderColor='rgba(0,245,196,0.38)'; el.style.background='rgba(0,0,0,0.65)' }}
+        onMouseLeave={e=>{ const el=e.currentTarget as HTMLElement; el.style.color='rgba(0,245,196,0.5)'; el.style.borderColor='rgba(0,245,196,0.15)'; el.style.background='rgba(0,0,0,0.4)' }}>
+        ← BACK TO SITE
+      </Link>
+
+      {/* Heading */}
+      <div style={{ textAlign:'center', marginBottom:'clamp(24px, 4vh, 44px)', position:'relative', zIndex:1, padding:'0 16px' }}>
+        <div style={{ ...orb, fontSize:'clamp(8px, 1.2vw, 10px)', color:'rgba(0,245,196,0.45)', letterSpacing:'0.5em', marginBottom:14 }}>AEROVYN SYSTEMS</div>
+        <h1 style={{ ...orb, fontSize:'clamp(32px, 6vw, 54px)', fontWeight:900, color:'#fff', letterSpacing:'0.08em', lineHeight:1.05, margin:0 }}>
           FLIGHT<br/><span style={{ color:'#00F5C4' }}>SIMULATOR</span>
         </h1>
-        <div style={{ ...orb, fontSize:9, color:'rgba(0,245,196,0.32)', letterSpacing:'0.3em', marginTop:12 }}>DRONE OPERATIONS TRAINING — v4.2.1</div>
+        <div style={{ ...orb, fontSize:'clamp(7px, 1vw, 9px)', color:'rgba(0,245,196,0.32)', letterSpacing:'0.3em', marginTop:12 }}>DRONE OPERATIONS TRAINING — v4.2.1</div>
       </div>
+
       <div style={{ ...orb, fontSize:8, color:'rgba(0,245,196,0.4)', letterSpacing:'0.45em', marginBottom:18 }}>SELECT MISSION</div>
-      <div style={{ display:'flex', gap:18, marginBottom:38, flexWrap:'wrap', justifyContent:'center', padding:'0 24px', maxWidth:860 }}>
+
+      {/* Mission cards — responsive grid */}
+      <div style={{ display:'flex', gap:16, marginBottom:'clamp(24px, 4vh, 38px)', flexWrap:'wrap', justifyContent:'center', padding:'0 clamp(12px, 4vw, 24px)', width:'100%', maxWidth:920, boxSizing:'border-box' }}>
         {MISSIONS.map(m=>(
-          <button key={m.id} onClick={()=>{ setMission(m); setGameState('briefing') }} style={{ background:'rgba(0,0,0,0.55)', border:`1px solid ${m.color}28`, borderRadius:10, padding:'20px 22px', width:240, textAlign:'left', cursor:'pointer', transition:'all 0.28s ease', position:'relative', overflow:'hidden' }}
+          <button key={m.id} onClick={()=>{ setMission(m); setGameState('briefing') }}
+            style={{ background:'rgba(0,0,0,0.55)', border:`1px solid ${m.color}28`, borderRadius:10, padding:'20px 22px', flex:'1 1 240px', maxWidth:300, textAlign:'left', cursor:'pointer', transition:'all 0.28s ease', position:'relative', overflow:'hidden' }}
             onMouseEnter={e=>{ const el=e.currentTarget; el.style.borderColor=m.color+'65'; el.style.background='rgba(0,0,0,0.78)'; el.style.boxShadow=`0 0 32px ${m.color}12`; el.style.transform='translateY(-4px)' }}
             onMouseLeave={e=>{ const el=e.currentTarget; el.style.borderColor=m.color+'28'; el.style.background='rgba(0,0,0,0.55)'; el.style.boxShadow='none'; el.style.transform='translateY(0)' }}>
             <div style={{ position:'absolute', top:0, left:0, right:0, height:2, background:`linear-gradient(90deg, transparent, ${m.color}60, transparent)` }}/>
@@ -1125,7 +1150,8 @@ export default function SimulatorPage() {
           </button>
         ))}
       </div>
-      <div style={{ ...orb, fontSize:7, color:'rgba(0,245,196,0.22)', letterSpacing:'0.16em', textAlign:'center', lineHeight:2 }}>
+
+      <div style={{ ...orb, fontSize:'clamp(6px, 1vw, 7px)', color:'rgba(0,245,196,0.22)', letterSpacing:'0.16em', textAlign:'center', lineHeight:2, padding:'0 16px' }}>
         WASD / ↑↓←→  FLY  ·  Q/E  ALTITUDE  ·  SHIFT  BOOST  ·  MOUSE  AIM  ·  P  PAUSE
       </div>
     </div>
@@ -1133,14 +1159,14 @@ export default function SimulatorPage() {
 
   // ── BRIEFING ─────────────────────────────────────────────────────────────────
   if(gameState==='briefing') return (
-    <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #000205 0%, #000c18 60%, #000a05 100%)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:9999 }}>
+    <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #000205 0%, #000c18 60%, #000a05 100%)', display:'flex', alignItems:'center', justifyContent:'center', overflowY:'auto', zIndex:9999 }}>
       <div style={{ position:'absolute', inset:0, backgroundImage:`linear-gradient(rgba(0,245,196,0.025) 1px, transparent 1px),linear-gradient(90deg, rgba(0,245,196,0.025) 1px, transparent 1px)`, backgroundSize:'60px 60px' }}/>
-      <div style={{ position:'relative', zIndex:1, maxWidth:680, width:'90%' }}>
+      <div style={{ position:'relative', zIndex:1, maxWidth:680, width:'92%', padding:'clamp(24px, 5vh, 48px) 0' }}>
         {/* Header */}
         <div style={{ marginBottom:28 }}>
           <div style={{ ...orb, fontSize:8, color:'rgba(0,245,196,0.4)', letterSpacing:'0.45em', marginBottom:10 }}>MISSION BRIEFING</div>
-          <div style={{ display:'flex', alignItems:'baseline', gap:14, marginBottom:6 }}>
-            <h2 style={{ ...orb, fontSize:28, fontWeight:900, color:'#fff', margin:0 }}>{mission.title}</h2>
+          <div style={{ display:'flex', alignItems:'baseline', flexWrap:'wrap', gap:14, marginBottom:6 }}>
+            <h2 style={{ ...orb, fontSize:'clamp(20px, 4vw, 28px)', fontWeight:900, color:'#fff', margin:0 }}>{mission.title}</h2>
             <span style={{ ...orb, fontSize:9, color:mission.color, letterSpacing:'0.3em' }}>{mission.codename}</span>
           </div>
           <div style={{ ...orb, fontSize:8, color:mission.color, letterSpacing:'0.25em' }}>{mission.difficulty} CLASSIFICATION</div>
@@ -1149,24 +1175,24 @@ export default function SimulatorPage() {
         {/* Brief */}
         <div style={{ background:'rgba(0,0,0,0.5)', border:`1px solid ${mission.color}20`, borderRadius:8, padding:'20px 24px', marginBottom:20 }}>
           <div style={{ ...orb, fontSize:7, color:mission.color, letterSpacing:'0.3em', marginBottom:10 }}>SITUATION</div>
-          <p style={{ fontSize:13, color:'rgba(255,255,255,0.65)', lineHeight:1.7, margin:0 }}>{mission.brief}</p>
+          <p style={{ fontSize:'clamp(12px, 1.8vw, 13px)', color:'rgba(255,255,255,0.65)', lineHeight:1.7, margin:0 }}>{mission.brief}</p>
         </div>
 
         {/* Objective */}
         <div style={{ background:'rgba(0,0,0,0.4)', border:`1px solid rgba(0,245,196,0.14)`, borderRadius:8, padding:'16px 24px', marginBottom:24 }}>
           <div style={{ ...orb, fontSize:7, color:'rgba(0,245,196,0.5)', letterSpacing:'0.3em', marginBottom:8 }}>OBJECTIVE</div>
-          <p style={{ fontSize:12, color:'rgba(255,255,255,0.55)', lineHeight:1.6, margin:0 }}>{mission.objective}</p>
+          <p style={{ fontSize:'clamp(11px, 1.6vw, 12px)', color:'rgba(255,255,255,0.55)', lineHeight:1.6, margin:0 }}>{mission.objective}</p>
         </div>
 
-        {/* Stats row */}
-        <div style={{ display:'flex', gap:16, marginBottom:32 }}>
+        {/* Stats row — wraps to 2 columns on small screens */}
+        <div style={{ display:'flex', gap:12, marginBottom:32, flexWrap:'wrap' }}>
           {[
             { label:'TARGETS',   value: String(mission.targets.length) },
             { label:'TIME LIMIT', value:`${Math.floor(mission.timeLimit/60)}:${String(mission.timeLimit%60).padStart(2,'0')}` },
             { label:'DIFFICULTY', value: mission.difficulty },
             { label:'WIND',       value: mission.difficulty==='ACE'?'HIGH':mission.difficulty==='PILOT'?'MODERATE':'LOW' },
           ].map(({label,value})=>(
-            <div key={label} style={{ flex:1, background:'rgba(0,0,0,0.45)', border:'1px solid rgba(0,245,196,0.1)', borderRadius:6, padding:'12px 14px', textAlign:'center' }}>
+            <div key={label} style={{ flex:'1 1 120px', background:'rgba(0,0,0,0.45)', border:'1px solid rgba(0,245,196,0.1)', borderRadius:6, padding:'12px 14px', textAlign:'center' }}>
               <div style={{ ...orb, fontSize:7, color:'rgba(0,245,196,0.45)', letterSpacing:'0.22em', marginBottom:5 }}>{label}</div>
               <div style={{ ...orb, fontSize:13, fontWeight:700, color:label==='DIFFICULTY'?mission.color:'#fff' }}>{value}</div>
             </div>
@@ -1200,18 +1226,22 @@ export default function SimulatorPage() {
     const reason = physRef.current.agl<22&&physRef.current.lowAltTimer>3 ? 'TERRAIN COLLISION'
       : batteryRef.current<=0 ? 'BATTERY DEPLETED' : 'TIME EXPIRED'
     return (
-      <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #0a0000 0%, #1a0005 100%)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', zIndex:9999 }}>
-        <div style={{ ...orb, fontSize:9, color:'rgba(255,77,79,0.5)', letterSpacing:'0.5em', marginBottom:14 }}>AEROVYN — MISSION STATUS</div>
-        <div style={{ ...orb, fontSize:50, fontWeight:900, color:'#ff4d4f', letterSpacing:'0.15em', marginBottom:10, textShadow:'0 0 60px rgba(255,77,79,0.4)' }}>MISSION FAILED</div>
-        <div style={{ ...orb, fontSize:10, color:'rgba(255,77,79,0.55)', letterSpacing:'0.28em', marginBottom:40 }}>
+      <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #0a0000 0%, #1a0005 100%)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', zIndex:9999, padding:'24px 16px' }}>
+        {/* Back to site */}
+        <Link href="/" style={{ position:'absolute', top:20, left:20, ...orb, fontSize:9, color:'rgba(255,77,79,0.45)', letterSpacing:'0.18em', textDecoration:'none', padding:'7px 12px', border:'1px solid rgba(255,77,79,0.18)', borderRadius:4 }}>
+          ← SITE
+        </Link>
+        <div style={{ ...orb, fontSize:'clamp(7px, 1.2vw, 9px)', color:'rgba(255,77,79,0.5)', letterSpacing:'0.5em', marginBottom:14, textAlign:'center' }}>AEROVYN — MISSION STATUS</div>
+        <div style={{ ...orb, fontSize:'clamp(28px, 6vw, 50px)', fontWeight:900, color:'#ff4d4f', letterSpacing:'0.15em', marginBottom:10, textShadow:'0 0 60px rgba(255,77,79,0.4)', textAlign:'center' }}>MISSION FAILED</div>
+        <div style={{ ...orb, fontSize:'clamp(8px, 1.4vw, 10px)', color:'rgba(255,77,79,0.55)', letterSpacing:'0.28em', marginBottom:40, textAlign:'center' }}>
           {reason} · LOCKED: {lockedCount}/{mission.targets.length}
         </div>
         {lockedCount>0&&(
-          <div style={{ ...orb, fontSize:26, color:'#fff', marginBottom:6 }}>
+          <div style={{ ...orb, fontSize:'clamp(18px, 3vw, 26px)', color:'#fff', marginBottom:6 }}>
             SCORE: <span style={{ color:'#ffb800' }}>{scoreRef.current.toLocaleString()}</span>
           </div>
         )}
-        <div style={{ display:'flex', gap:14, marginTop:40 }}>
+        <div style={{ display:'flex', gap:14, marginTop:40, flexWrap:'wrap', justifyContent:'center' }}>
           <button onClick={()=>startMission(mission)} style={{ ...orb, fontSize:10, letterSpacing:'0.2em', background:'rgba(255,77,79,0.1)', border:'1px solid rgba(255,77,79,0.38)', color:'#ff4d4f', padding:'14px 32px', borderRadius:8, cursor:'pointer' }}>
             RETRY MISSION
           </button>
@@ -1230,28 +1260,32 @@ export default function SimulatorPage() {
     const streakBonus  = streakRef.current>=mission.targets.length ? 500 : 0
     const total        = scoreRef.current+timeBonus+batteryBonus+streakBonus
     return (
-      <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #000a05 0%, #001a10 100%)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', zIndex:9999, overflow:'hidden' }}>
+      <div style={{ position:'fixed', inset:0, background:'linear-gradient(135deg, #000a05 0%, #001a10 100%)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', zIndex:9999, overflow:'auto', padding:'24px 16px' }}>
+        {/* Back to site */}
+        <Link href="/" style={{ position:'absolute', top:20, left:20, ...orb, fontSize:9, color:'rgba(0,245,196,0.45)', letterSpacing:'0.18em', textDecoration:'none', padding:'7px 12px', border:'1px solid rgba(0,245,196,0.18)', borderRadius:4 }}>
+          ← SITE
+        </Link>
         {/* Success radial glow */}
-        <div style={{ position:'absolute', top:'50%', left:'50%', transform:'translate(-50%,-50%)', width:800, height:800, borderRadius:'50%', background:'radial-gradient(ellipse, rgba(0,245,196,0.07) 0%, transparent 65%)', pointerEvents:'none' }}/>
-        <div style={{ ...orb, fontSize:9, color:'rgba(0,245,196,0.45)', letterSpacing:'0.5em', marginBottom:14 }}>AEROVYN — MISSION STATUS</div>
-        <div style={{ ...orb, fontSize:48, fontWeight:900, color:'#00F5C4', letterSpacing:'0.15em', marginBottom:8, textShadow:'0 0 60px rgba(0,245,196,0.5)' }}>MISSION COMPLETE</div>
-        <div style={{ ...orb, fontSize:10, color:'rgba(0,245,196,0.45)', letterSpacing:'0.3em', marginBottom:44 }}>{mission.codename} · {mission.difficulty}</div>
-        <div style={{ display:'flex', gap:28, marginBottom:28, flexWrap:'wrap', justifyContent:'center' }}>
+        <div style={{ position:'absolute', top:'50%', left:'50%', transform:'translate(-50%,-50%)', width:'min(800px, 90vw)', height:'min(800px, 90vw)', borderRadius:'50%', background:'radial-gradient(ellipse, rgba(0,245,196,0.07) 0%, transparent 65%)', pointerEvents:'none' }}/>
+        <div style={{ ...orb, fontSize:'clamp(7px, 1.2vw, 9px)', color:'rgba(0,245,196,0.45)', letterSpacing:'0.5em', marginBottom:14, textAlign:'center' }}>AEROVYN — MISSION STATUS</div>
+        <div style={{ ...orb, fontSize:'clamp(26px, 5.5vw, 48px)', fontWeight:900, color:'#00F5C4', letterSpacing:'0.15em', marginBottom:8, textShadow:'0 0 60px rgba(0,245,196,0.5)', textAlign:'center' }}>MISSION COMPLETE</div>
+        <div style={{ ...orb, fontSize:'clamp(8px, 1.4vw, 10px)', color:'rgba(0,245,196,0.45)', letterSpacing:'0.3em', marginBottom:'clamp(24px, 4vh, 44px)', textAlign:'center' }}>{mission.codename} · {mission.difficulty}</div>
+        <div style={{ display:'flex', gap:'clamp(12px, 2vw, 28px)', marginBottom:28, flexWrap:'wrap', justifyContent:'center' }}>
           {[
             { label:'TARGET SCORE',   value:scoreRef.current,  col:'#fff' },
             { label:'TIME BONUS',     value:timeBonus,          col:'#00F5C4' },
             { label:'BATTERY BONUS',  value:batteryBonus,       col:'#00F5C4' },
             ...(streakBonus>0?[{ label:'PERFECT STREAK', value:streakBonus, col:'#ffb800' }]:[]),
           ].map(({label,value,col})=>(
-            <div key={label} style={{ textAlign:'center', background:'rgba(0,0,0,0.4)', border:'1px solid rgba(0,245,196,0.12)', borderRadius:8, padding:'16px 22px', minWidth:130 }}>
+            <div key={label} style={{ textAlign:'center', background:'rgba(0,0,0,0.4)', border:'1px solid rgba(0,245,196,0.12)', borderRadius:8, padding:'16px 22px', minWidth:'clamp(110px, 20vw, 130px)' }}>
               <div style={{ ...orb, fontSize:7, color:'rgba(0,245,196,0.45)', letterSpacing:'0.22em', marginBottom:5 }}>{label}</div>
-              <div style={{ ...orb, fontSize:22, color:col }}>{value.toLocaleString()}</div>
+              <div style={{ ...orb, fontSize:'clamp(16px, 3vw, 22px)', color:col }}>{value.toLocaleString()}</div>
             </div>
           ))}
         </div>
-        <div style={{ width:340, height:1, background:'rgba(0,245,196,0.14)', marginBottom:20 }}/>
-        <div style={{ ...orb, fontSize:36, color:'#00F5C4', marginBottom:36, textShadow:'0 0 30px rgba(0,245,196,0.4)' }}>TOTAL: {total.toLocaleString()}</div>
-        <div style={{ display:'flex', gap:14 }}>
+        <div style={{ width:'min(340px, 80vw)', height:1, background:'rgba(0,245,196,0.14)', marginBottom:20 }}/>
+        <div style={{ ...orb, fontSize:'clamp(22px, 4vw, 36px)', color:'#00F5C4', marginBottom:36, textShadow:'0 0 30px rgba(0,245,196,0.4)' }}>TOTAL: {total.toLocaleString()}</div>
+        <div style={{ display:'flex', gap:14, flexWrap:'wrap', justifyContent:'center' }}>
           <button onClick={()=>startMission(mission)} style={{ ...orb, fontSize:10, letterSpacing:'0.2em', background:'rgba(0,245,196,0.1)', border:'1px solid rgba(0,245,196,0.38)', color:'#00F5C4', padding:'14px 32px', borderRadius:8, cursor:'pointer' }}>
             PLAY AGAIN
           </button>
