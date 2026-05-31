@@ -1,0 +1,22 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/api/contact/route": "/api/contact",
+  "/icon.svg/route": "/icon.svg",
+  "/robots.txt/route": "/robots.txt",
+  "/apple-icon.png/route": "/apple-icon.png",
+  "/favicon.ico/route": "/favicon.ico",
+  "/sitemap.xml/route": "/sitemap.xml",
+  "/page": "/",
+  "/projects/page": "/projects",
+  "/blog/page": "/blog",
+  "/blog/[slug]/page": "/blog/[slug]",
+  "/projects/[slug]/page": "/projects/[slug]",
+  "/industries/page": "/industries",
+  "/about/page": "/about",
+  "/contact/page": "/contact",
+  "/training/page": "/training",
+  "/simulator/page": "/simulator",
+  "/services/page": "/services",
+  "/services/[slug]/page": "/services/[slug]",
+  "/api/og/route": "/api/og"
+}
