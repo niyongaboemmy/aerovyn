@@ -23,15 +23,8 @@ const socialLinks = [
 ];
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -49,11 +42,8 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-[rgba(0,245,196,0.15)] bg-[rgba(10,11,13,0.85)] backdrop-blur-[20px]"
-            : "bg-transparent"
-        }`}
+        className="fixed top-0 left-0 right-0 z-50 border-b border-[rgba(0,245,196,0.15)] bg-[rgba(10,11,13,0.82)] backdrop-blur-[20px] backdrop-saturate-150 shadow-[0_4px_24px_rgba(0,0,0,0.35)]"
+        style={{ WebkitBackdropFilter: "blur(20px) saturate(150%)" }}
       >
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-0 py-4">
           {/* Logo */}
