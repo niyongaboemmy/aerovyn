@@ -124,8 +124,8 @@ export default function ContactPage() {
               </p>
               {[
                 { icon: Mail, label: 'Email', value: 'info@aerovyn.com' },
-                { icon: Phone, label: 'Phone', value: '+250 788 301 945' },
-                { icon: MapPin, label: 'Address', value: 'Amahoro, Kimihurura, Gasabo\nKigali, Rwanda' },
+                { icon: Phone, label: 'Phone', value: '+250 799 644 389' },
+                { icon: MapPin, label: 'Address', value: 'RUM Headquarters Building, Upper Floor\nKN 4 Ave 21, Kiyovu, Nyarugenge\nKigali, Rwanda' },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex gap-4 mb-5">
                   <div className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'rgba(0,245,196,0.08)', border: '1px solid rgba(0,245,196,0.2)' }}>

@@ -6,13 +6,13 @@ export function OrganizationSchema() {
     legalName: 'AEROVYN LTD',
     foundingDate: '2026',
     url: 'https://aerovyn.com',
-    logo: 'https://aerovyn.com/og-image.png',
-    telephone: '+250788301945',
+    logo: 'https://aerovyn.com/logo.png',
+    telephone: '+250799644389',
     description:
       'AEROVYN LTD delivers intelligent drone technology across Africa — aerial intelligence, infrastructure inspection, precision agriculture, geospatial mapping, medical logistics, and certified pilot training.',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Amahoro, Kimihurura, Gasabo',
+      streetAddress: 'RUM Headquarters Building, Upper Floor, KN 4 Ave 21, Kiyovu, Nyarugenge',
       addressLocality: 'Kigali',
       addressRegion: 'Kigali',
       addressCountry: 'RW',
@@ -20,7 +20,7 @@ export function OrganizationSchema() {
     contactPoint: {
       '@type': 'ContactPoint',
       email: 'info@aerovyn.com',
-      telephone: '+250788301945',
+      telephone: '+250799644389',
       contactType: 'customer service',
     },
     sameAs: [],

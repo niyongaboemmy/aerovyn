@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Globe, Rss, Video, Youtube } from 'lucide-react'
+import { Logo } from '@/components/ui/Logo'
 
 const services = [
   { label: 'Aerial Mapping', href: '/services/drone-projects' },
@@ -38,12 +39,8 @@ export function Footer() {
 
           {/* Col 1 — Brand */}
           <div className="flex flex-col gap-5">
-            <Link
-              href="/"
-              className="font-display text-xl font-bold tracking-widest text-white"
-              style={{ fontFamily: 'var(--font-orbitron)' }}
-            >
-              <span className="text-[#00F5C4]">AERO</span>VYN
+            <Link href="/" aria-label="AEROVYN home" className="w-fit">
+              <Logo size={30} />
             </Link>
             <p className="text-sm leading-relaxed text-[#6B7A8D]">
               Digitalizing Africa through sovereign drone technology — delivering aerial intelligence to the industries that power the continent.
@@ -121,12 +118,13 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="tel:+250788301945" className="transition-colors hover:text-white">
-                  +250 788 301 945
+                <a href="tel:+250799644389" className="transition-colors hover:text-white">
+                  +250 799 644 389
                 </a>
               </li>
               <li className="leading-relaxed">
-                Amahoro, Kimihurura, Gasabo<br />
+                RUM Headquarters Building, Upper Floor<br />
+                KN 4 Ave 21, Kiyovu, Nyarugenge<br />
                 Kigali, Rwanda
               </li>
             </ul>
